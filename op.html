@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Campus Info Chatbot - Welcome</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0; padding: 0;
+      background: #eef2f7;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    #welcomePage, #chatbotPage {
+      width: 100%;
+      max-width: 600px;
+      background: rgb(8, 0, 0);
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    #welcomePage {
+      padding: 40px 30px;
+      text-align: center;
+    }
+    #welcomePage h1 {
+      margin-bottom: 20px;
+      color: #ffffff;
+    }
+    #welcomePage p {
+      margin-bottom: 30px;
+      color: #9b9b9b;
+      font-size: 18px;
+      line-height: 1.4;
+    }
+    #welcomePage button {
+      background-color: #090b0c;
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      font-size: 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    #welcomePage button:hover {
+      background-color: #454a4f;
+    }
+
+    /* Chatbot Page Styles */
+    #chatbotPage {
+      display: none;
+      height: 500px;
+      display: flex;
+      flex-direction: column;
+    }
+    .chat-header {
+      background-color: #404040;
+      color: white;
+      padding: 15px 20px;
+      font-size: 22px;
+      font-weight: bold;
+      text-align: center;
+    }
+    .chat-box {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      background: #1b1b1b;
+      color: white;
+    }
+    .chat-message {
+      max-width: 75%;
+      margin: 10px 0;
+      padding: 12px 15px;
+      border-radius: 20px;
+      line-height: 1.4;
+      font-size: 16px;
+    }
+    .user {
+      background-color: #000000;
+      margin-left: auto;
+      text-align: right;
+      color: white;
+    }
+    .bot {
+      background-color: #000000;
+      margin-right: auto;
+      text-align: left;
+      color: white;
+    }
+    .input-area {
+      display: flex;
+      padding: 15px 20px;
+      background: rgb(36, 36, 36);
+      border-top: 1px solid #636363;
+    }
+    .input-area input {
+      flex: 1;
+      padding: 12px 15px;
+      font-size: 16px;
+      border-radius: 20px;
+      border: 1px solid #242424;
+      outline: none;
+    }
+    .input-area button {
+      margin-left: 15px;
+      background-color: #262626;
+      border: none;
+      color: white;
+      padding: 12px 25px;
+      border-radius: 20px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    .input-area button:hover {
+      background-color: #323232;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="welcomePage">
+    <h1>Welcome to Campus Info Chatbot</h1>
+    <p>Your assistant for schedules, facilities, dining, library, and administrative procedures.</p>
+    <button id="enterChatBtn">Start Chatting</button>
+  </div>
+
+  <div id="chatbotPage">
+    <div class="chat-header">Campus Info Chatbot</div>
+    <div class="chat-box" id="chatBox"></div>
+    <div class="input-area">
+      <input type="text" id="userInput" placeholder="Ask me about campus info..." autocomplete="off" />
+      <button id="sendBtn">Send</button>
+    </div>
+  </div>
+
+  <script>
+    // Campus info database
+    const campusData = {
+      schedule: "Classes run from 9:15 AM to 3:45 PM, Monday to Saturday.",
+      dining: "Dining halls are open from 7:00 AM to 9:00 PM. Vegan and halal options are available.",
+      library: "The library is open from 8:00 AM to 10:00 PM on weekdays, and 10:00 AM to 6:00 PM on weekends.",
+      facilities: "Campus facilities include a gym, swimming pool, canteen, labs, and study lounges. All open from 6:00 AM to 10:00 PM.",
+      administration: "Administrative offices are open from 9:00 AM to 5:00 PM, Monday through Friday. Visit Admin Building A."
+    };
+
+    // Elements
+    const welcomePage = document.getElementById('welcomePage');
+    const chatbotPage = document.getElementById('chatbotPage');
+    const enterChatBtn = document.getElementById('enterChatBtn');
+    const chatBox = document.getElementById('chatBox');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    // Show chatbot page and hide welcome page
+    enterChatBtn.addEventListener('click', () => {
+      welcomePage.style.display ='none';
+      chatbotPage.style.display = 'flex';
+      appendBotMessage("Hi! I am your campus assistant. You can ask me about schedules, dining, library, facilities, or administration only.");
+      userInput.focus();
+    });
+
+    // Send message handler
+    sendBtn.addEventListener('click', sendMessage);
+    userInput.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') sendMessage();
+    });
+
+    function sendMessage() {
+      const message = userInput.value.trim();
+      if (!message) return;
+      appendUserMessage(message);
+      userInput.value = '';
+      setTimeout(() => {
+        const reply = getBotResponse(message);
+        appendBotMessage(reply);
+      }, 500);
+    }
+
+    function appendUserMessage(text) {
+      const div = document.createElement('div');
+      div.classList.add('chat-message', 'user');
+      div.textContent = text;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function appendBotMessage(text) {
+      const div = document.createElement('div');
+      div.classList.add('chat-message', 'bot');
+      div.textContent = text;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    // Simple keyword-based AI logic
+    function getBotResponse(msg) {
+      const message = msg.toLowerCase();
+      if (message.includes("schedule") || message.includes("class")) {
+        return campusData.schedule;
+      }
+      if (message.includes("dining") || message.includes("food") || message.includes("eat")) {
+        return campusData.dining;
+      }
+      if (message.includes("library") || message.includes("book")) {
+        return campusData.library;
+      }
+      if (message.includes("facility") || message.includes("gym") || message.includes("lab")) {
+        return campusData.facilities;
+      }
+      if (message.includes("admin") || message.includes("office") || message.includes("admission")) {
+        return campusData.administration;
+      }
+      return "Sorry, I didn't understand that. Please ask about schedules, dining, library, facilities, or administration only.";
+    }
+  </script>
+
+</body>
+</html>
